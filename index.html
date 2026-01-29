@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام تقييم الأداء الوظيفي - أكاديمية هاير إنوفيشن</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+
+
+    
+
+    <style>
+        /* أنماط إضافية للملف الشخصي للمدير */
+        .profile-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .profile-sidebar {
+            flex: 0 0 300px;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-content {
+            flex: 1;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-info {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar {
+            font-size: 80px;
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+
+        .profile-info h3 {
+            margin: 10px 0 5px;
+            color: #2c3e50;
+        }
+
+        .profile-info p {
+            margin: 5px 0;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .profile-stats {
+            border-top: 1px solid #ecf0f1;
+            padding-top: 20px;
+        }
+
+        .profile-stats h4 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #3498db;
+            font-size: 18px;
+        }
+
+        .profile-section {
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .profile-section:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .profile-section h3 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-section h3 i {
+            color: #3498db;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        /* إشعارات */
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            margin-left: 20px;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notifications-container {
+            position: absolute;
+            top: 40px;
+            right: 0;
+            width: 350px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: none;
+        }
+
+        .notifications-container.show {
+            display: block;
+        }
+
+        .notification-header {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-item {
+            padding: 15px;
+            border-bottom: 1px solid #f5f5f5;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .notification-item:hover {
+            background: #f9f9f9;
+        }
+
+        .notification-item.unread {
+            background: #f0f8ff;
+        }
+
+        .notification-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+
+        .notification-message {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .notification-time {
+            color: #95a5a6;
+            font-size: 12px;
+        }
+
+        .notification-actions {
+            padding: 10px;
+            text-align: center;
+            border-top: 1px solid #eee;
+        }
+
+        /* تحسينات للرسم البياني 3D */
+        .chart-3d-container {
+            perspective: 1000px;
+            transform-style: preserve-3d;
+        }
+
+        .chart-3d {
+            transform: rotateX(5deg) rotateY(-5deg);
+            transition: transform 0.5s ease;
+        }
+
+        .chart-3d:hover {
+            transform: rotateX(0deg) rotateY(0deg);
+        }
+
+        /* تحسينات للمهام */
+        .task-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .task-stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .task-stat-card h4 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .task-stat-card .value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* تقييم لكل مهمة */
+        .task-evaluation-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e3e8ee;
+        }
+
+        .task-evaluation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .task-evaluation-title {
+            font-size: 18px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .task-evaluation-rating {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2ecc71;
+            background: #ecf9f2;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .task-evaluation-criteria {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .criteria-item {
+            text-align: center;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .criteria-name {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+
+        .criteria-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .task-evaluation-comments {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .comments-title {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .comment-item {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        /* زر عرض/إخفاء كلمة المرور */
+        .password-toggle {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #7f8c8d;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .password-input-container {
+            position: relative;
+        }
+
+        .password-input-container input {
+            padding-left: 45px !important;
+        }
+
+        /* حقل التعليق الإضافي */
+        .comment-field {
+            margin-top: 10px;
+            display: none;
+        }
+
+        .comment-field.show {
+            display: block;
+        }
+
+        /* زر تعديل المهمة */
+        .task-edit-btn {
+            background: #f39c12;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 5px;
+        }
+
+        .task-edit-btn:hover {
+            background: #e67e22;
+        }
+
+        /* تحسينات للرؤوس */
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .profile-container {
+                flex-direction: column;
+            }
+            
+            .profile-sidebar {
+                flex: 0 0 auto;
+            }
+            
+            .task-evaluation-criteria {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .notifications-container {
+                width: 300px;
+                right: -50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- صفحة تسجيل الدخول -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-header">
+                <img src="https://img.icons8.com/color/96/000000/training.png" alt="شعار الأكاديمية">
+                <h1>أكاديمية هاير إنوفيشن للتدريب والاستشارات</h1>
+                <h2>نظام تقييم الأداء الوظيفي</h2>
+            </div>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="loginEmail"><i class="fas fa-envelope"></i> البريد الإلكتروني</label>
+                    <input type="email" id="loginEmail" placeholder="example@haier-innovation.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginPassword"><i class="fas fa-lock"></i> كلمة المرور</label>
+                    <div class="password-input-container">
+                        <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور">
+                        <button type="button" class="password-toggle" id="toggleLoginPassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="userType"><i class="fas fa-user-tag"></i> نوع المستخدم</label>
+                    <select id="userType">
+                        <option value="employee">موظف</option>
+                        <option value="manager">مدير</option>
+                    </select>
+                </div>
+                
+                <button id="loginBtn" class="btn-primary">تسجيل الدخول</button>
+                
+                <div class="login-options">
+                    <p>ليس لديك حساب؟ <a href="#" id="showRegister">إنشاء حساب جديد</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحة إنشاء حساب جديد -->
+    <div id="registerPage" class="page">
+        <div class="register-container">
+            <div class="register-header">
+                <h1><i class="fas fa-user-plus"></i> إنشاء حساب جديد</h1>
+                <p>قم بإنشاء حساب للمديرين أو الموظفين</p>
+            </div>
+            
+            <div class="register-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regName"><i class="fas fa-user"></i> الاسم الكامل</label>
+                        <input type="text" id="regName" placeholder="الاسم الكامل">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regEmail"><i class="fas fa-envelope"></i> البريد الإلكتروني</label>
+                        <input type="email" id="regEmail" placeholder="example@haier-innovation.com">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regPassword"><i class="fas fa-lock"></i> كلمة المرور</label>
+                        <div class="password-input-container">
+                            <input type="password" id="regPassword" placeholder="كلمة مرور قوية">
+                            <button type="button" class="password-toggle" id="toggleRegPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regConfirmPassword"><i class="fas fa-lock"></i> تأكيد كلمة المرور</label>
+                        <div class="password-input-container">
+                            <input type="password" id="regConfirmPassword" placeholder="أعد كتابة كلمة المرور">
+                            <button type="button" class="password-toggle" id="toggleConfirmPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="regUserType"><i class="fas fa-user-tag"></i> نوع الحساب</label>
+                    <select id="regUserType">
+                        <option value="employee">موظف</option>
+                        <option value="manager">مدير</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="regDepartment"><i class="fas fa-building"></i> القسم</label>
+                    <select id="regDepartment">
+                        <option value="hr">الموارد البشرية</option>
+                        <option value="training">التدريب</option>
+                        <option value="consulting">الاستشارات</option>
+                        <option value="marketing">التسويق</option>
+                        <option value="finance">المالية</option>
+                    </select>
+                </div>
+                
+                <div class="form-buttons">
+                    <button id="registerBtn" class="btn-primary">إنشاء الحساب</button>
+                    <button id="backToLogin" class="btn-secondary">العودة لتسجيل الدخول</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- واجهة المدير -->
+    <div id="managerPage" class="page">
+        <div class="manager-header">
+            <div class="header-left">
+                <h1><i class="fas fa-user-tie"></i> لوحة تحكم المدير</h1>
+                <p>أكاديمية هاير إنوفيشن للتدريب والاستشارات</p>
+            </div>
+            <div class="header-right">
+                <div class="notification-bell" id="managerNotificationBell">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-count" id="managerNotificationCount">0</span>
+                    <div class="notifications-container" id="managerNotifications">
+                        <div class="notification-header">
+                            <h4>الإشعارات</h4>
+                            <button class="btn-small" id="markAllRead">تعيين الكل كمقروء</button>
+                        </div>
+                        <div id="managerNotificationsList"></div>
+                        <div class="notification-actions">
+                            <button class="btn-small btn-secondary" id="clearNotifications">مسح الكل</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <span id="managerName"></span>
+                    <button id="logoutBtn" class="btn-secondary"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="manager-container">
+            <div class="sidebar">
+                <nav>
+                    <ul>
+                        <li class="active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> لوحة التحكم</li>
+                        <li data-section="employees"><i class="fas fa-users"></i> إدارة الموظفين</li>
+                        <li data-section="tasks"><i class="fas fa-tasks"></i> إضافة مهام</li>
+                        <li data-section="jobDescriptions"><i class="fas fa-file-alt"></i> الأوصاف الوظيفية</li>
+                        <li data-section="reports"><i class="fas fa-chart-bar"></i> التقارير والإحصائيات</li>
+                        <li data-section="announcements"><i class="fas fa-bullhorn"></i> الإعلانات</li>
+                        <li data-section="motivation"><i class="fas fa-trophy"></i> التحفيز والتقدير</li>
+                        <li data-section="profile"><i class="fas fa-user-circle"></i> ملفي الشخصي</li>
+                    </ul>
+                </nav>
+            </div>
+            
+            <div class="content">
+                <!-- قسم لوحة التحكم -->
+                <section id="dashboardSection" class="content-section active">
+                    <h2><i class="fas fa-tachometer-alt"></i> نظرة عامة</h2>
+                    <div class="stats-cards">
+                        <div class="stat-card">
+                            <h3>إجمالي الموظفين</h3>
+                            <p id="totalEmployees">0</p>
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-card">
+                            <h3>المهام المكتملة</h3>
+                            <p id="completedTasks">0</p>
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-card">
+                            <h3>المهام قيد التنفيذ</h3>
+                            <p id="pendingTasks">0</p>
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-card">
+                            <h3>متوسط التقييم</h3>
+                            <p id="avgRating">0%</p>
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="charts-container" style="margin-top: 30px;">
+                        <div class="chart-box">
+                            <h3>توزيع التقييمات</h3>
+                            <div class="chart-3d-container">
+                                <canvas id="dashboardChart1" class="chart-3d"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-box">
+                            <h3>معدل إنجاز المهام</h3>
+                            <div class="chart-3d-container">
+                                <canvas id="dashboardChart2" class="chart-3d"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-actions">
+                        <h3>إجراءات سريعة</h3>
+                        <div class="actions">
+                            <button class="action-btn" data-section="tasks">
+                                <i class="fas fa-plus-circle"></i>
+                                <span>إضافة مهمة جديدة</span>
+                            </button>
+                            <button class="action-btn" data-section="employees">
+                                <i class="fas fa-user-plus"></i>
+                                <span>إضافة موظف جديد</span>
+                            </button>
+                           
+                            <button class="action-btn" data-section="announcements">
+                                <i class="fas fa-bullhorn"></i>
+                                <span>إضافة إعلان</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- قسم إدارة الموظفين -->
+                <section id="employeesSection" class="content-section">
+                    <h2><i class="fas fa-users"></i> إدارة الموظفين</h2>
+                    <div class="section-header">
+                        <button id="addEmployeeBtn" class="btn-primary"><i class="fas fa-user-plus"></i> إضافة موظف جديد</button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="employeesTable">
+                            <thead>
+                                <tr>
+                                    <th>اسم الموظف</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>القسم</th>
+                                    <th>المهام المكتملة</th>
+                                    <th>التقييم الحالي</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeesTableBody">
+                                <!-- سيتم ملؤها بالبيانات -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                
+                <!-- قسم إضافة مهام -->
+                <section id="tasksSection" class="content-section">
+                    <h2><i class="fas fa-tasks"></i> إضافة مهام للموظفين</h2>
+                    <div class="task-form-container">
+                        <div class="form-group">
+                            <label for="taskEmployee"><i class="fas fa-user"></i> اختيار الموظف</label>
+                            <select id="taskEmployee">
+                                <option value="">اختر الموظف</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="taskTitle"><i class="fas fa-heading"></i> عنوان المهمة</label>
+                            <input type="text" id="taskTitle" placeholder="أدخل عنوان المهمة">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="taskDescription"><i class="fas fa-align-left"></i> وصف المهمة</label>
+                            <textarea id="taskDescription" rows="4" placeholder="أدخل وصف مفصل للمهمة"></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="taskDeadline"><i class="fas fa-calendar-alt"></i> موعد التسليم</label>
+                                <input type="date" id="taskDeadline">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="taskPriority"><i class="fas fa-exclamation-circle"></i> الأولوية</label>
+                                <select id="taskPriority">
+                                    <option value="low">منخفضة</option>
+                                    <option value="medium">متوسطة</option>
+                                    <option value="high">عالية</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-chart-bar"></i> وزن المهمة (بالنسبة للتقييم)</label>
+                            <div class="slider-container">
+                                <input type="range" id="taskWeight" min="1" max="10" value="5">
+                                <span id="weightValue">5 (متوسطة)</span>
+                            </div>
+                        </div>
+                        
+                        <!-- معايير التقييم للمهمة -->
+                        <div class="evaluation-criteria">
+                            <h3>معايير التقييم للمهمة</h3>
+                            <p>سيتم احتساب التقييم تلقائياً بناءً على هذه المعايير عند إنجاز المهمة</p>
+                            
+                            <div class="criteria-grid">
+                                <div class="criterion-input">
+                                    <label for="taskDiscipline">الانضباط (20%)</label>
+                                    <input type="range" id="taskDiscipline" min="0" max="100" value="50">
+                                    <span id="disciplineValue">50%</span>
+                                </div>
+                                
+                                <div class="criterion-input">
+                                    <label for="taskQuality">جودة العمل (25%)</label>
+                                    <input type="range" id="taskQuality" min="0" max="100" value="50">
+                                    <span id="qualityValue">50%</span>
+                                </div>
+                                
+                                <div class="criterion-input">
+                                    <label for="taskAchievement">معدل الإنجاز (20%)</label>
+                                    <input type="range" id="taskAchievement" min="0" max="100" value="50">
+                                    <span id="achievementValue">50%</span>
+                                </div>
+                                
+                                <div class="criterion-input">
+                                    <label for="taskEfficiency">كفاءة الوقت (15%)</label>
+                                    <input type="range" id="taskEfficiency" min="0" max="100" value="50">
+                                    <span id="efficiencyValue">50%</span>
+                                </div>
+                                
+                                <div class="criterion-input">
+                                    <label for="taskTeamwork">العمل مع الفريق (10%)</label>
+                                    <input type="range" id="taskTeamwork" min="0" max="100" value="50">
+                                    <span id="teamworkValue">50%</span>
+                                </div>
+                                
+                                <div class="criterion-input">
+                                    <label for="taskIntegrity">الأمانة المهنية (10%)</label>
+                                    <input type="range" id="taskIntegrity" min="0" max="100" value="50">
+                                    <span id="integrityValue">50%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="preview-evaluation">
+                                <h4>معاينة التقييم التقديري: <span id="previewScore">0%</span></h4>
+                                <div class="preview-bar">
+                                    <div class="preview-fill" id="previewFill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button id="addTaskBtn" class="btn-primary"><i class="fas fa-plus"></i> إضافة المهمة</button>
+                    </div>
+                    
+                    <div class="tasks-list">
+                        <h3>المهام المضافة حديثاً</h3>
+                        <div id="recentTasks">
+                            <!-- سيتم ملؤها بالبيانات -->
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- قسم الأوصاف الوظيفية -->
+                <section id="jobDescriptionsSection" class="content-section">
+                    <h2><i class="fas fa-file-alt"></i> الأوصاف الوظيفية</h2>
+                    
+                    <div class="job-description-form">
+                        <div class="form-group">
+                            <label for="jobDescEmployee"><i class="fas fa-user"></i> اختيار الموظف</label>
+                            <select id="jobDescEmployee">
+                                <option value="">اختر الموظف</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="jobTitle"><i class="fas fa-briefcase"></i> المسمى الوظيفي</label>
+                            <input type="text" id="jobTitle" placeholder="أدخل المسمى الوظيفي">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="jobDescription"><i class="fas fa-align-left"></i> الوصف الوظيفي</label>
+                            <textarea id="jobDescription" rows="6" placeholder="أدخل الوصف الوظيفي الكامل للموظف..."></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="jobResponsibilities"><i class="fas fa-tasks"></i> المسؤوليات</label>
+                                <textarea id="jobResponsibilities" rows="4" placeholder="أدخل المسؤوليات الرئيسية..."></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="jobRequirements"><i class="fas fa-graduation-cap"></i> المتطلبات</label>
+                                <textarea id="jobRequirements" rows="4" placeholder="أدخل المتطلبات والمؤهلات..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="form-buttons">
+                            <button id="saveJobDescBtn" class="btn-primary"><i class="fas fa-save"></i> حفظ الوصف الوظيفي</button>
+                            <button id="updateJobDescBtn" class="btn-secondary"><i class="fas fa-edit"></i> تحديث الوصف</button>
+                        </div>
+                    </div>
+                    
+                    <div class="job-descriptions-list">
+                        <h3>الأوصاف الوظيفية المحفوظة</h3>
+                        <div id="jobDescriptionsList">
+                            <!-- سيتم ملؤها بالبيانات -->
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- قسم التقارير والإحصائيات -->
+                <section id="reportsSection" class="content-section">
+                    <h2><i class="fas fa-chart-bar"></i> التقارير والإحصائيات</h2>
+                    
+                    <div class="reports-filter">
+                        <div class="filter-group">
+                            <label for="reportType">نوع التقرير:</label>
+                            <select id="reportType">
+                                <option value="monthly">شهري</option>
+                                <option value="quarterly">ربع سنوي</option>
+                                <option value="yearly">سنوي</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="reportEmployee">الموظف:</label>
+                            <select id="reportEmployee">
+                                <option value="all">جميع الموظفين</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="reportPeriod">الفترة:</label>
+                            <select id="reportPeriod">
+                                <!-- سيتم ملؤها بالبيانات -->
+                            </select>
+                        </div>
+                        
+                        <button id="generateReportBtn" class="btn-primary"><i class="fas fa-chart-pie"></i> إنشاء التقرير</button>
+                        <button id="exportReportBtn" class="btn-secondary"><i class="fas fa-download"></i> تصدير التقرير</button>
+                    </div>
+                    
+                    <div class="charts-container">
+                        <div class="chart-box">
+                            <h3>توزيع التقييمات حسب المعايير</h3>
+                            <div class="chart-3d-container">
+                                <canvas id="criteriaChart" class="chart-3d"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-box">
+                            <h3>معدل إنجاز المهام</h3>
+                            <div class="chart-3d-container">
+                                <canvas id="performanceChart" class="chart-3d"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-box full-width">
+                            <h3>تقرير الأداء الشامل</h3>
+                            <div class="chart-3d-container">
+                                <canvas id="comprehensiveChart" class="chart-3d"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="report-summary">
+                        <h3>ملخص التقرير</h3>
+                        <div id="reportSummary">
+                            <!-- سيتم ملؤها بالبيانات -->
+                        </div>
+                    </div>
+                    
+                    <div class="report-details">
+                        <h3>تفاصيل التقرير</h3>
+                        <div id="reportDetails">
+                            <!-- سيتم ملؤها بالبيانات -->
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- قسم الإعلانات -->
+                <section id="announcementsSection" class="content-section">
+                    <h2><i class="fas fa-bullhorn"></i> الإعلانات الهامة</h2>
+                    
+                    <div class="announcement-form">
+                        <h3>إضافة إعلان جديد</h3>
+                        <div class="form-group">
+                            <label for="announcementTitle">عنوان الإعلان</label>
+                            <input type="text" id="announcementTitle" placeholder="أدخل عنوان الإعلان">
+                        </div>
+                        <div class="form-group">
+                            <label for="announcementContent">محتوى الإعلان</label>
+                            <textarea id="announcementContent" rows="4" placeholder="أدخل محتوى الإعلان"></textarea>
+                        </div>
+                        <button id="addAnnouncementBtn" class="btn-primary">نشر الإعلان</button>
+                    </div>
+                    
+                    <div class="announcements-list">
+                        <h3>الإعلانات المنشورة</h3>
+                        <div id="announcementsList">
+                            <!-- سيتم ملؤها بالبيانات -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- قسم التحفيز والتقدير -->
+                <div id="motivationSection" class="content-section">
+
+                    <div class="motivation-content" id="motivationContent">
+                        <!-- سيتم تعبئة هذا القسم عن طريق JavaScript -->
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>جاري تحميل بيانات التحفيز...</p>
+                        </div>
+                    </div>
+                </div>              
+                
+                <!-- قسم الملف الشخصي للمدير -->
+                <section id="profileSection" class="content-section">
+                    <h2><i class="fas fa-user-circle"></i> ملفي الشخصي</h2>
+                    
+                    <div class="profile-container">
+                        <div class="profile-sidebar">
+                            <div class="profile-info">
+                                <div class="profile-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <h3 id="managerFullName">أحمد محمد</h3>
+                                <p id="managerDepartment">الموارد البشرية</p>
+                                <p id="managerEmail">ahmed@haier-innovation.com</p>
+                                <p id="managerJoinDate">تاريخ الانضمام: 2023-01-01</p>
+                            </div>
+                            
+                            <div class="profile-stats">
+                                <h4>الإحصائيات</h4>
+                                <div class="stat-item">
+                                    <span class="stat-label">عدد الموظفين</span>
+                                    <span class="stat-value" id="managerTotalEmployees">0</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">إجمالي المهام</span>
+                                    <span class="stat-value" id="managerTotalTasks">0</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">المهام المكتملة</span>
+                                    <span class="stat-value" id="managerCompletedTasks">0</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">المهام قيد التنفيذ</span>
+                                    <span class="stat-value" id="managerPendingTasks">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-content">
+                            <div class="profile-section">
+                                <h3><i class="fas fa-user-edit"></i> تحديث المعلومات الشخصية</h3>
+                                <div class="form-group">
+                                    <label for="updateManagerName">الاسم الكامل</label>
+                                    <input type="text" id="updateManagerName" placeholder="أدخل اسمك الكامل">
+                                </div>
+                                <div class="form-group">
+                                    <label for="updateManagerEmail">البريد الإلكتروني</label>
+                                    <input type="email" id="updateManagerEmail" placeholder="أدخل بريدك الإلكتروني">
+                                </div>
+                                <button id="updateManagerProfileBtn" class="btn-primary">
+                                    <i class="fas fa-save"></i> حفظ التغييرات
+                                </button>
+                            </div>
+                            
+                            <div class="profile-section">
+                                <h3><i class="fas fa-lock"></i> تغيير كلمة المرور</h3>
+                                <div class="form-group">
+                                    <label for="currentManagerPassword">كلمة المرور الحالية</label>
+                                    <div class="password-input-container">
+                                        <input type="password" id="currentManagerPassword" placeholder="أدخل كلمة المرور الحالية">
+                                        <button type="button" class="password-toggle" id="toggleCurrentManagerPassword">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="newManagerPassword">كلمة المرور الجديدة</label>
+                                    <div class="password-input-container">
+                                        <input type="password" id="newManagerPassword" placeholder="أدخل كلمة المرور الجديدة">
+                                        <button type="button" class="password-toggle" id="toggleNewManagerPassword">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="confirmManagerPassword">تأكيد كلمة المرور الجديدة</label>
+                                    <div class="password-input-container">
+                                        <input type="password" id="confirmManagerPassword" placeholder="أعد إدخال كلمة المرور الجديدة">
+                                        <button type="button" class="password-toggle" id="toggleConfirmManagerPassword">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button id="changeManagerPasswordBtn" class="btn-primary">
+                                    <i class="fas fa-key"></i> تغيير كلمة المرور
+                                </button>
+                            </div>
+                            
+                            <div class="profile-section">
+                                <h3><i class="fas fa-cog"></i> إعدادات النظام</h3>
+                                <div class="form-group checkbox-group">
+                                    <label>
+                                        <input type="checkbox" id="notificationEnabled" checked>
+                                        تمكين الإشعارات
+                                    </label>
+                                </div>
+                                <div class="form-group checkbox-group">
+                                    <label>
+                                        <input type="checkbox" id="autoEvaluation" checked>
+                                        التقييم التلقائي للمهام
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reportFrequency">تكرار إنشاء التقارير التلقائية</label>
+                                    <select id="reportFrequency">
+                                        <option value="weekly">أسبوعياً</option>
+                                        <option value="monthly" selected>شهرياً</option>
+                                        <option value="quarterly">ربع سنوي</option>
+                                        <option value="yearly">سنوياً</option>
+                                    </select>
+                                </div>
+                                <button id="updateSystemSettingsBtn" class="btn-primary">
+                                    <i class="fas fa-save"></i> حفظ الإعدادات
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- واجهة الموظف -->
+    <div id="employeePage" class="page">
+        <div class="employee-header">
+            <div class="header-left">
+                <h1><i class="fas fa-user"></i> لوحة الموظف</h1>
+                <p>أكاديمية هاير إنوفيشن للتدريب والاستشارات</p>
+            </div>
+            <div class="header-right">
+                <div class="notification-bell" id="employeeNotificationBell">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-count" id="employeeNotificationCount">0</span>
+                    <div class="notifications-container" id="employeeNotifications">
+                        <div class="notification-header">
+                            <h4>الإشعارات</h4>
+                            <button class="btn-small" id="empMarkAllRead">تعيين الكل كمقروء</button>
+                        </div>
+                        <div id="employeeNotificationsList"></div>
+                        <div class="notification-actions">
+                            <button class="btn-small btn-secondary" id="empClearNotifications">مسح الكل</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <span id="employeeName"></span>
+                    <button id="employeeLogoutBtn" class="btn-secondary"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="employee-container">
+            <div class="sidebar">
+                <nav>
+                    <ul>
+                        <li class="active" data-section="empDashboard"><i class="fas fa-tachometer-alt"></i> لوحة التحكم</li>
+                        <li data-section="empTasks"><i class="fas fa-tasks"></i> مهامي</li>
+                        <li data-section="empPerformance"><i class="fas fa-chart-line"></i> أدائي</li>
+                        <li data-section="empJobDescription"><i class="fas fa-file-alt"></i> وصفي الوظيفي</li>
+                        <li data-section="empMotivations"><i class="fas fa-trophy"></i> <span>التحفيزات</span></li>
+                        <li data-section="empProfile"><i class="fas fa-user-circle"></i> ملفي الشخصي</li>
+                        <li data-section="empAnnouncements"><i class="fas fa-bullhorn"></i> الإعلانات</li>
+                    </ul>
+                </nav>
+            </div>
+            
+            <div class="content">
+                <!-- قسم لوحة تحكم الموظف -->
+                <section id="empDashboardSection" class="content-section active">
+                    <h2><i class="fas fa-tachometer-alt"></i> نظرة عامة على أدائي</h2>
+                    
+                    <div class="employee-stats">
+                        <div class="emp-stat-card">
+                            <h3>المهام المكتملة</h3>
+                            <p id="empCompletedTasks">0</p>
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        
+                        <div class="emp-stat-card">
+                            <h3>المهام قيد التنفيذ</h3>
+                            <p id="empPendingTasks">0</p>
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        
+                        <div class="emp-stat-card">
+                            <h3>المهام المتأخرة</h3>
+                            <p id="empOverdueTasks">0</p>
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        
+                        <div class="emp-stat-card">
+                            <h3>تقييمي الحالي</h3>
+                            <p id="empCurrentRating">0%</p>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="task-stats">
+                        <div class="task-stat-card">
+                            <h4>معدل إنجاز المهام</h4>
+                            <div class="value" id="empTaskCompletionRate">0%</div>
+                        </div>
+                        <div class="task-stat-card">
+                            <h4>متوسط جودة العمل</h4>
+                            <div class="value" id="empAvgQuality">0%</div>
+                        </div>
+                        <div class="task-stat-card">
+                            <h4>معدل الالتزام بالوقت</h4>
+                            <div class="value" id="empTimeAdherence">0%</div>
+                        </div>
+                        <div class="task-stat-card">
+                            <h4>درجة التعاون</h4>
+                            <div class="value" id="empCollaborationScore">0%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="employee-overview">
+                        <div class="emp-overview-card">
+                            <h3><i class="fas fa-bullhorn"></i> إعلانات هامة</h3>
+                            <div class="announcements" id="empAnnouncementsList">
+                                <!-- سيتم ملؤها بالبيانات -->
+                            </div>
+                        </div>
+                        
+                        <div class="emp-overview-card">
+                            <h3><i class="fas fa-trophy"></i> إنجازاتي الأخيرة</h3>
+                            <div id="empAchievements">
+                                <!-- سيتم ملؤها بالبيانات -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- قسم مهام الموظف -->
+                <section id="empTasksSection" class="content-section">
+                    <h2><i class="fas fa-tasks"></i> المهام الموكلة إلي</h2>
+                    
+                    <div class="task-filters">
+                        <button class="filter-btn active" data-status="all">جميع المهام</button>
+                        <button class="filter-btn" data-status="pending">قيد التنفيذ</button>
+                        <button class="filter-btn" data-status="completed">مكتملة</button>
+                        <button class="filter-btn" data-status="overdue">متأخرة</button>
+                    </div>
+                    
+                    <div id="empTasksList">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </div>
+                </section>
+                
+                <!-- قسم أداء الموظف -->
+                <section id="empPerformanceSection" class="content-section">
+                    <h2><i class="fas fa-chart-line"></i> تقييم أدائي</h2>
+                    
+                    <div class="performance-summary">
+                        <div class="performance-score">
+                            <h3>تقييمي الشامل</h3>
+                            <div class="score-circle">
+                                <svg width="120" height="120">
+                                    <circle cx="60" cy="60" r="54" stroke="#e6e6e6" stroke-width="8" fill="none"></circle>
+                                    <circle id="scoreCircle" cx="60" cy="60" r="54" stroke="#4CAF50" stroke-width="8" fill="none" stroke-linecap="round" transform="rotate(-90 60 60)"></circle>
+                                </svg>
+                                <div class="score-text">
+                                    <span id="empOverallScore">0%</span>
+                                </div>
+                            </div>
+                            <p class="score-label">متوسط تقييمك بناءً على جميع المعايير</p>
+                        </div>
+                        
+                        <div class="performance-details">
+                            <h3>تفاصيل التقييم حسب المعايير</h3>
+                            <div id="empCriteriaScores">
+                                <!-- سيتم ملؤها بالبيانات -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="performance-chart">
+                        <h3>تطور أدائي خلال الفترة الماضية</h3>
+                        <div class="chart-3d-container">
+                            <canvas id="empPerformanceChart" class="chart-3d"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="task-evaluations-list">
+                        <h3>التقييمات التفصيلية للمهام</h3>
+                        <div id="taskEvaluationsList">
+                            <!-- سيتم ملؤها بالبيانات -->
+                        </div>
+                    </div>
+                    
+                    <div class="performance-history">
+                        <h3>سجل التقييمات</h3>
+                        <div id="performanceHistory">
+                            <!-- سيتم ملؤها بالبيانات -->
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- قسم الوصف الوظيفي للموظف -->
+                <section id="empJobDescriptionSection" class="content-section">
+                    <h2><i class="fas fa-file-alt"></i> وصفي الوظيفي</h2>
+                    
+                    <div id="empJobDescriptionContainer">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </div>
+                </section>
+
+                <div id="empMotivationsSection" class="content-section">
+                    <div class="section-header">
+                        <!-- <h2><i class="fas fa-trophy"></i> التحفيزات والمكافآت</h2> -->
+                    </div>
+                    <div id="empMotivationsContainer" class="section-content">
+                        <!-- سيتم تحميل المحتوى ديناميكياً -->
+                    </div>
+                </div>
+                
+                <!-- قسم ملف الموظف الشخصي -->
+                <section id="empProfileSection" class="content-section">
+                    <h2><i class="fas fa-user-circle"></i> ملفي الشخصي</h2>
+                    
+                    <div class="employee-profile-container">
+                        <!-- الجزء العلوي: المعلومات الأساسية -->
+                        <div class="emp-profile-header">
+                            <div class="emp-avatar-container">
+                                <div class="emp-profile-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="emp-profile-basic-info">
+                                    <h3 id="empFullName"></h3>
+                                    <p id="empDepartment"></p>
+                                    <p id="empEmail"></p>
+                                    <p id="empJoinDate"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- الشبكة الرئيسية للمعلومات -->
+                        <div class="emp-profile-grid">
+                            <!-- العمود الأول -->
+                            <div class="emp-profile-column">
+                                <!-- معلوماتي الوظيفية -->
+                                <div class="emp-detail-card">
+                                    <h4><i class="fas fa-info-circle"></i> معلوماتي الوظيفية</h4>
+                                    <div class="emp-detail-list">
+                                        <div class="emp-detail-item">
+                                            <span class="emp-detail-label">الوظيفة:</span>
+                                            <span class="emp-detail-value" id="empPosition">موظف</span>
+                                        </div>
+                                        <div class="emp-detail-item">
+                                            <span class="emp-detail-label">تاريخ التعيين:</span>
+                                            <span class="emp-detail-value" id="empHireDate">2023-01-15</span>
+                                        </div>
+                                        <div class="emp-detail-item">
+                                            <span class="emp-detail-label">المدير المباشر:</span>
+                                            <span class="emp-detail-value" id="empManager">أحمد محمد</span>
+                                        </div>
+                                        <div class="emp-detail-item">
+                                            <span class="emp-detail-label">القسم:</span>
+                                            <span class="emp-detail-value" id="empDeptName">غير محدد</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- تحديث بياناتي -->
+                                <div class="emp-detail-card">
+                                    <h4><i class="fas fa-edit"></i> تحديث بياناتي</h4>
+                                    <div class="emp-update-form">
+                                        <div class="form-group">
+                                            <label for="updateName">الاسم الكامل</label>
+                                            <input type="text" id="updateName" placeholder="الاسم الكامل">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="updateEmail">البريد الإلكتروني</label>
+                                            <input type="email" id="updateEmail" placeholder="البريد الإلكتروني">
+                                        </div>
+                                        <button id="updateProfileBtn" class="btn-primary">
+                                            <i class="fas fa-save"></i> حفظ التعديلات
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- العمود الثاني -->
+                            <div class="emp-profile-column">
+                                <!-- إحصائياتي -->
+                                <div class="emp-detail-card">
+                                    <h4><i class="fas fa-chart-bar"></i> إحصائياتي</h4>
+                                    <div class="emp-stats-grid">
+                                        <div class="emp-stat-item">
+                                            <span class="emp-stat-label">إجمالي المهام:</span>
+                                            <span class="emp-stat-value" id="empTotalTasks">0</span>
+                                        </div>
+                                        <div class="emp-stat-item">
+                                            <span class="emp-stat-label">المهام المكتملة:</span>
+                                            <span class="emp-stat-value" id="empCompletedTasksStat">0</span>
+                                        </div>
+                                        <div class="emp-stat-item">
+                                            <span class="emp-stat-label">المهام قيد التنفيذ:</span>
+                                            <span class="emp-stat-value" id="empPendingTasksStat">0</span>
+                                        </div>
+                                        <div class="emp-stat-item">
+                                            <span class="emp-stat-label">معدل الإنجاز:</span>
+                                            <span class="emp-stat-value" id="empCompletionRate">0%</span>
+                                        </div>
+                                        <div class="emp-stat-item">
+                                            <span class="emp-stat-label">متوسط التقييم:</span>
+                                            <span class="emp-stat-value" id="empAvgRating">0%</span>
+                                        </div>
+                                        <div class="emp-stat-item">
+                                            <span class="emp-stat-label">المهام المتأخرة:</span>
+                                            <span class="emp-stat-value" id="empOverdueTasksStat">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- تغيير كلمة المرور -->
+                                <div class="emp-detail-card">
+                                    <h4><i class="fas fa-key"></i> تغيير كلمة المرور</h4>
+                                    <div class="emp-password-form">
+                                        <div class="form-group">
+                                            <label for="currentPassword">كلمة المرور الحالية</label>
+                                            <div class="password-input-container">
+                                                <input type="password" id="currentPassword" placeholder="كلمة المرور الحالية">
+                                                <button type="button" class="password-toggle" id="toggleCurrentPassword">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="newPassword">كلمة المرور الجديدة</label>
+                                            <div class="password-input-container">
+                                                <input type="password" id="newPassword" placeholder="كلمة المرور الجديدة">
+                                                <button type="button" class="password-toggle" id="toggleNewPassword">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="confirmPassword">تأكيد كلمة المرور</label>
+                                            <div class="password-input-container">
+                                                <input type="password" id="confirmPassword" placeholder="تأكيد كلمة المرور">
+                                                <button type="button" class="password-toggle" id="toggleConfirmPasswordEmp">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <button id="changePasswordBtn" class="btn-primary">
+                                            <i class="fas fa-key"></i> تغيير كلمة المرور
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- الإجراءات -->
+                        <div class="emp-profile-actions">
+                            <h4>الإجراءات المتاحة</h4>
+                            <div class="emp-actions-grid">
+                                <button class="emp-action-btn" id="downloadReportBtn">
+                                    <i class="fas fa-download"></i>
+                                    <span>تحميل تقرير أدائي</span>
+                                </button>
+                                <button class="emp-action-btn" id="viewPerformanceBtn">
+                                    <i class="fas fa-chart-line"></i>
+                                    <span>عرض أدائي التفصيلي</span>
+                                </button>
+                                <button class="emp-action-btn" id="viewTasksBtn">
+                                    <i class="fas fa-tasks"></i>
+                                    <span>عرض مهامي</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- قسم الإعلانات للموظف -->
+                <section id="empAnnouncementsSection" class="content-section">
+                    <h2><i class="fas fa-bullhorn"></i> الإعلانات الهامة</h2>
+                    
+                    <div id="employeeAnnouncements">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إكمال المهمة (اختيار من متعدد) -->
+    <div id="completeTaskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إكمال المهمة</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="completeTaskForm">
+                    <!-- سيتم ملؤها بالبيانات -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل تقييم الموظف -->
+    <div id="evaluationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>تقييم أداء الموظف</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="evaluationForm">
+                    <!-- سيتم ملؤها بالبيانات -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة عرض تفاصيل المهمة -->
+    <div id="taskDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>تفاصيل المهمة</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="taskDetailsContent">
+                    <!-- سيتم ملؤها بالبيانات -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة موظف -->
+    <div id="addEmployeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة موظف جديد</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="addEmployeeForm">
+                    <!-- سيتم ملؤها بالبيانات -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل المهمة للموظف -->
+    <div id="editTaskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>تعديل إكمال المهمة</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="editTaskForm">
+                    <!-- سيتم ملؤها بالبيانات -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <script src="script.js"></script>
+</body>
+</html>
